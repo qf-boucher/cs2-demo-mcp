@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="CS2 Demo diagnosis">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10243a"/>
+      <stop offset="1" stop-color="#0b1622"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fd4c8"/>
+      <stop offset="1" stop-color="#f0a84b"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" stroke="#2b4a63" stroke-width="2"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="url(#ring)" stroke-width="3" stroke-dasharray="10 6"/>
+  <circle cx="64" cy="64" r="21" fill="none" stroke="#4d7e98" stroke-width="2" opacity="0.75"/>
+  <g stroke="#eef6f9" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="16" x2="64" y2="34"/>
+    <line x1="64" y1="94" x2="64" y2="112"/>
+    <line x1="16" y1="64" x2="34" y2="64"/>
+    <line x1="94" y1="64" x2="112" y2="64"/>
+  </g>
+  <circle cx="64" cy="64" r="5" fill="#f0a84b"/>
+  <circle cx="84" cy="44" r="4" fill="#5fd4c8"/>
+  <circle cx="46" cy="80" r="3" fill="#f0a84b" opacity="0.85"/>
+</svg>

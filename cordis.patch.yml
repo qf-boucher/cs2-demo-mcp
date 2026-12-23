@@ -1,0 +1,29 @@
+# 将本文件内容填入 cordis.patch.yml 的对应字段后即可安装到 DSH。
+# 把 <...> 占位符替换为你本机的真实路径；Windows 路径建议使用正斜杠。
+- insert:
+    - id: cs2-demo-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: cs2demo
+        transport: stdio
+        command: 'C:/Path/To/Python313/python.exe'
+        args:
+          - '-X'
+          - 'utf8'
+          - '-B'
+          - '<REPO_DIR>/runtime/launcher.py'
+        cwd: '<REPO_DIR>'
+        env:
+          # 可选：离线依赖目录（分号分隔）；留空则使用虚拟环境或仓库内 .pydeps
+          CS2AGENT_PYDEPS: ''
+          CS2AGENT_DATA_DIR: '<WRITABLE_DATA_DIR>'
+          DEMO_DIR: '<DEMO_DIR>'
+          # 可选：配置后「我 / 本人 / 我的」会解析为该玩家
+          CS2AGENT_OWNER_NAME: ''
+          CS2AGENT_OWNER_STEAMID: ''
+          # 可选：主实验 Demo 文件名，逗号分隔
+          CS2AGENT_MAIN_DEMOS: ''
+          PYTHONUTF8: '1'
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: true

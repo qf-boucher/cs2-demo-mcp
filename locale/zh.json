@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "CS2 Demo 对标诊断",
+    "description": "通过 MCP 接入 11 个可溯源技能，解析本地 CS2 Demo 并输出对枪、道具、站位、曝光、经济与残局诊断指标。",
+    "detail": "docs/DETAIL.md"
+  }
+}

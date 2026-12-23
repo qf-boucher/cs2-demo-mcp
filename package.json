@@ -1,0 +1,31 @@
+{
+  "name": "cs2-demo-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CS2 Demo 对标诊断智能体 — 非商业用途的 DeepSeek Harness MCP 插件",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qf-boucher/cs2-demo-mcp.git"
+  },
+  "homepage": "https://github.com/qf-boucher/cs2-demo-mcp#readme",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
