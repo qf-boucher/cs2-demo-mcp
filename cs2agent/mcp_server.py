@@ -17,8 +17,8 @@ from mcp.server.mcpserver import MCPServer
 
 from .skills import call_skill
 
-mcp = MCPServer("cs2-demo-diagnosis", version="0.1.0",
-               description="CS2 Demo 对标诊断技能服务：解析真实 Demo 并输出可溯源的对枪/道具/站位/曝光/经济/残局指标")
+mcp = MCPServer("cs2-demo-analysis", version="0.1.0",
+               description="CS2 Demo 分析服务：解析真实 Demo 并输出对枪/道具/站位/曝光/经济/残局指标")
 
 
 def _j(obj: dict) -> str:

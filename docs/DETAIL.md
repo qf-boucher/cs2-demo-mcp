@@ -1,6 +1,6 @@
-# CS2 Demo 对标诊断
+# CS2 Demo 分析
 
-将毕业论文中的 CS2 Demo 对标诊断智能体封装为 MCP Server，通过 stdio 接入 DeepSeek Harness。客户端工具名统一为 `mcp__cs2demo__*`。
+一个通过 stdio 接入 DeepSeek Harness 的 MCP Server，用于分析本地 CS2 Demo。客户端工具名统一为 `mcp__cs2demo__*`。
 
 ## 能力
 

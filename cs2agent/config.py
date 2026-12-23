@@ -44,7 +44,7 @@ for _entry in ([p for p in _pydeps_env.split(os.pathsep) if p.strip()]
                if _pydeps_env else [str(ROOT / ".pydeps")]):
     _register_pydeps(Path(_entry.strip()))
 
-# 缓存/输出目录：支持重定向到用户数据目录，避免写入插件安装目录或论文归档。
+# 缓存/输出目录：支持重定向到用户数据目录，避免写入插件安装目录。
 DATA = Path(os.environ.get("CS2AGENT_DATA_DIR", ROOT / "data"))
 CACHE = DATA / "cache"
 OUT = DATA / "out"
@@ -59,7 +59,7 @@ DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 DEEPSEEK_BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 
-# 可选：案例对象（用于解析“我 / 本人 / 我的”等第一人称指代）与主实验 Demo。
+# 可选：默认玩家（用于解析“我 / 本人 / 我的”等第一人称指代）与主用 Demo。
 # 公开版本不内置任何个人信息或 Demo 文件名，由使用者通过环境变量配置。
 OWNER_NAME = os.environ.get("CS2AGENT_OWNER_NAME", "").strip()
 _owner_steamid = os.environ.get("CS2AGENT_OWNER_STEAMID", "").strip()

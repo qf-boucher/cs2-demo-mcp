@@ -36,41 +36,12 @@ LOG_DIR = config.DATA / "logs" / "traces"
 MAX_TOOL_CHARS = 7000
 MAX_STEPS = 10
 
-# 5.4 消融变体：默认 full 完全保留阶段三/五已验证行为；其余三个只切换
-# 受控开关。variants 的自由文本提示词独立存放，full 的 canonical prompt 不改。
-ABLATION_VARIANTS: tuple[str, ...] = ("full", "no_dynamic", "no_grounding", "no_followup")
-PROMPT_FILES: dict[str, str] = {
-    "full": "system_prompt.md",
-    "no_dynamic": "system_prompt_no_dynamic.md",
-    "no_grounding": "system_prompt_no_grounding.md",
-    "no_followup": "system_prompt_no_followup.md",
-}
-ABLATION_FLAGS: dict[str, dict[str, bool]] = {
-    "full": {"candidate_hints": True, "runtime_context": True, "followup": True, "grounding_in_prompt": True},
-    "no_dynamic": {"candidate_hints": False, "runtime_context": False, "followup": False, "grounding_in_prompt": True},
-    "no_grounding": {"candidate_hints": True, "runtime_context": True, "followup": True, "grounding_in_prompt": False},
-    "no_followup": {"candidate_hints": True, "runtime_context": True, "followup": False, "grounding_in_prompt": True},
-}
-
-
-def validate_variant(variant: str) -> str:
-    if variant not in ABLATION_FLAGS:
-        raise ValueError(f"未知变体 {variant!r}；可选: {', '.join(ABLATION_VARIANTS)}")
-    return variant
-
-
-def variant_flags(variant: str) -> dict[str, bool]:
-    """返回某变体的受控开关副本（不修改全局定义）。"""
-    return dict(ABLATION_FLAGS[validate_variant(variant)])
-
-
 def _now() -> str:
     return datetime.now().isoformat(timespec="milliseconds")
 
 
-def load_system_prompt(variant: str = "full") -> str:
-    variant = validate_variant(variant)
-    return (PROMPT_PATH.parent / PROMPT_FILES[variant]).read_text(encoding="utf-8")
+def load_system_prompt() -> str:
+    return PROMPT_PATH.read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- #
@@ -168,15 +139,14 @@ class DeepSeekClient:
 class Trace:
     """单个 trace_id 的 JSONL 日志（不记录密钥）。"""
 
-    def __init__(self, user_text: str, transport: str, variant: str = "full") -> None:
+    def __init__(self, user_text: str, transport: str) -> None:
         self.trace_id = uuid.uuid4().hex[:16]
         self.started = time.perf_counter()
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         self.path = LOG_DIR / f"{self.trace_id}.jsonl"
         self._seq = 0
         self.events: list[dict] = []
-        self.write("trace_start", {"user_text": user_text, "transport": transport,
-                                   "variant": variant, "ablation_flags": variant_flags(variant)})
+        self.write("trace_start", {"user_text": user_text, "transport": transport})
 
     def write(self, event: str, payload: dict) -> None:
         self._seq += 1
@@ -204,17 +174,12 @@ class AgentResult:
     followup: str | None = None
     log_path: str | None = None
     grounding: dict = field(default_factory=dict)
-    variant: str = "full"
-
-
 class CS2Agent:
     def __init__(self, llm: DeepSeekClient | None = None, retriever=None,
-                 max_steps: int = MAX_STEPS, variant: str = "full") -> None:
+                 max_steps: int = MAX_STEPS) -> None:
         self.llm = llm or DeepSeekClient()
         self.retriever = retriever or get_retriever()
         self.max_steps = max_steps
-        self.variant = validate_variant(variant)
-        self.flags = variant_flags(self.variant)
 
     # ---- 辅助 ---------------------------------------------------------------
     @staticmethod
@@ -320,19 +285,18 @@ class CS2Agent:
         ctx = self._runtime_context(state, demos, None)
         user = (f"用户说：「{user_text}」\n{ctx}\n\n当前缺少必要信息：{need}。请用自然、简洁的中文向用户追问，"
                 f"列出候选；不要编造，不要调用工具。可参考的确定性候选文本：\n{fallback}")
-        return [{"role": "system", "content": "你是 CS2 Demo 诊断助手，负责在信息不足时向用户追问。只输出追问文本。"},
+        return [{"role": "system", "content": "你是 CS2 Demo 分析助手，负责在信息不足时向用户追问。只输出追问文本。"},
                 {"role": "user", "content": user}]
 
     # ---- 主流程 -------------------------------------------------------------
     async def chat(self, user_text: str, state: SlotState | None = None,
                    transport: str = "mcp") -> AgentResult:
         state = state or SlotState()
-        trace = Trace(user_text, transport, self.variant)
+        trace = Trace(user_text, transport)
         demos = self._demos()
         players = self._players_of(state.demo) if state.demo else None
 
-        consumed = (self._apply_pending_reply(state, user_text, demos)
-                    if self.flags["followup"] else False)
+        consumed = self._apply_pending_reply(state, user_text, demos)
         if not consumed:
             changed = state.update_from_text(user_text, demos, players)
         else:
@@ -340,12 +304,7 @@ class CS2Agent:
         trace.write("slots_updated", {"changed": changed,
                                       "slots": {k: v for k, v in state.to_dict().items() if k != "history"}})
 
-        if self.flags["followup"]:
-            must_ask, need, question = self._need_followup(state, user_text, demos, players)
-        else:
-            # 关闭追问的变体：缺参仍保留槽位日志，但直接进入 function calling，
-            # 由模型在完整工具表下 best-effort 处理，不产出 followup。
-            must_ask, need, question = False, [], None
+        must_ask, need, question = self._need_followup(state, user_text, demos, players)
         if must_ask:
             answer = question
             try:
@@ -360,25 +319,20 @@ class CS2Agent:
                 trace.write("llm_followup_failed", {"error": f"{type(e).__name__}: {e}"})
             state.pending = list(need)
             trace.finish(status="followup", answer=answer, missing=need)
-            return AgentResult(trace.trace_id, answer, "followup", [], state.to_dict(), answer, str(trace.path),
-                               variant=self.variant)
+            return AgentResult(trace.trace_id, answer, "followup", [], state.to_dict(), answer, str(trace.path))
 
         # ---- LLM function calling 主循环 ----
-        cand_block = self._candidate_block(user_text) if self.flags["candidate_hints"] else ""
-        ctx_block = self._runtime_context(state, demos, players) if self.flags["runtime_context"] else ""
-        # full / no_grounding / no_followup 的拼接顺序与原实现完全一致；
-        # no_dynamic 只发送用户原话，不注入候选或槽位上下文。
+        cand_block = self._candidate_block(user_text)
+        ctx_block = self._runtime_context(state, demos, players)
         message_parts = [user_text]
         if ctx_block:
             message_parts.append(ctx_block)
         if cand_block:
             message_parts.append(cand_block)
-        messages: list[dict] = [{"role": "system", "content": load_system_prompt(self.variant)},
+        messages: list[dict] = [{"role": "system", "content": load_system_prompt()},
                                 {"role": "user", "content": "\n\n".join(message_parts)}]
-        candidate_skills = ([c["skill"] for c in self.retriever.search(user_text, k=5)]
-                            if self.flags["candidate_hints"] else [])
-        trace.write("llm_input", {"variant": self.variant, "ablation_flags": self.flags,
-                                  "candidate_skills": candidate_skills,
+        candidate_skills = [c["skill"] for c in self.retriever.search(user_text, k=5)]
+        trace.write("llm_input", {"candidate_skills": candidate_skills,
                                   "runtime_context_injected": bool(ctx_block),
                                   "candidate_hints_injected": bool(cand_block),
                                   "system_prompt_chars": len(messages[0]["content"])})
@@ -398,8 +352,7 @@ class CS2Agent:
                     trace.write("llm_error", {"step": step, "error": f"{type(e).__name__}: {e}"})
                     trace.finish(status="error", error=f"LLM 调用失败: {type(e).__name__}: {e}")
                     return AgentResult(trace.trace_id, f"模型调用失败：{type(e).__name__}: {e}", "error",
-                                       tool_calls_log, state.to_dict(), None, str(trace.path),
-                                       variant=self.variant)
+                                       tool_calls_log, state.to_dict(), None, str(trace.path))
                 llm_ms = round((time.perf_counter() - t0) * 1000)
                 msg = resp["message"]
                 calls = msg.get("tool_calls") or []
@@ -457,7 +410,7 @@ class CS2Agent:
                          slots={k: v for k, v in state.to_dict().items() if k != "history"},
                          grounding=grounding_report)
             return AgentResult(trace.trace_id, answer, status, tool_calls_log, state.to_dict(), None,
-                               str(trace.path), grounding_report, self.variant)
+                               str(trace.path), grounding_report)
 
 
 def _excerpt(result: dict, limit: int = 600) -> str:
@@ -473,14 +426,8 @@ def _excerpt(result: dict, limit: int = 600) -> str:
 # --------------------------------------------------------------------------- #
 
 class AgentSession:
-    def __init__(self, agent: CS2Agent | None = None, variant: str = "full") -> None:
-        validate_variant(variant)
-        if agent is not None:
-            if variant != "full" and variant != agent.variant:
-                raise ValueError(f"AgentSession variant={variant!r} 与注入的 agent.variant={agent.variant!r} 不一致")
-            self.agent = agent
-        else:
-            self.agent = CS2Agent(variant=variant)
+    def __init__(self, agent: CS2Agent | None = None) -> None:
+        self.agent = agent or CS2Agent()
         self.state = SlotState()
         self.turns: list[dict] = []
 

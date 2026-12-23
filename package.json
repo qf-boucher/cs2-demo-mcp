@@ -2,7 +2,7 @@
   "name": "cs2-demo-mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "CS2 Demo 对标诊断智能体 — 非商业用途的 DeepSeek Harness MCP 插件",
+  "description": "CS2 Demo 分析工具 — 非商业用途的 DeepSeek Harness MCP 插件",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

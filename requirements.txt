@@ -1,4 +1,4 @@
-# 与论文归档 wheelhouse 一致的依赖版本（CPython 3.13 / Windows）
+# 固定依赖版本（CPython 3.13 / Windows）
 mcp==2.3.0
 awpy==3.3.0
 polars==2.1.0

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "CS2 Demo diagnosis",
-    "description": "Connects 11 evidence-grounded skills over MCP to analyse local CS2 demos: duels, utility, positions, exposure, economy and clutches.",
+    "title": "CS2 Demo analysis",
+    "description": "Connects 11 analysis tools over MCP to analyse local CS2 demos: duels, utility, positions, exposure, economy and clutches.",
     "detail": "docs/DETAIL.md"
   }
 }

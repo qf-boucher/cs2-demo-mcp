@@ -21,7 +21,7 @@
           # 可选：配置后「我 / 本人 / 我的」会解析为该玩家
           CS2AGENT_OWNER_NAME: ''
           CS2AGENT_OWNER_STEAMID: ''
-          # 可选：主实验 Demo 文件名，逗号分隔
+          # 可选：主用 Demo 文件名，逗号分隔
           CS2AGENT_MAIN_DEMOS: ''
           PYTHONUTF8: '1'
         startupTimeoutMs: 30000

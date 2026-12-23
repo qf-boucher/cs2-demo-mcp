@@ -134,7 +134,7 @@ class SkillRetriever:
         return "\n".join(lines)
 
     def explain(self, query: str, skill: str, top_n: int = 8) -> list[tuple[str, float]]:
-        """解释某技能对查询的贡献词项（用于论文/调试展示）。"""
+        """解释某技能对查询的贡献词项（用于调试展示）。"""
         if skill not in self.names:
             return []
         idx = self.names.index(skill)

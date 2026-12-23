@@ -1,10 +1,10 @@
-# CS2 Demo 对标诊断 MCP 插件
+# CS2 Demo 分析 MCP 插件
 
-> 把毕业论文里的「CS2 Demo 对标诊断智能体」做成真正能用的工具：一个 MCP stdio Server，也是一枚可接入 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/DeepSeek-Harness) 的本地插件。
+> 一个本地 CS2 Demo 分析工具：MCP stdio Server，也可作为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/DeepSeek-Harness) 插件使用。
 
 **非商业源码公开项目** · 许可证：[PolyForm Noncommercial License 1.0.0](./LICENSE)（允许个人学习、研究、实验等非商业用途；商业使用需另行获得作者许可）。
 
-> 说明：这里的「模型」不是新训练或微调的权重模型，而是 **DeepSeek API 驱动的 LLM 工具调用智能体 + 11 个可溯源的 Demo 分析技能**。MCP 层把技能暴露给任意 MCP 客户端，DSH 层负责配置与注册。
+> 说明：这里的「模型」不是新训练或微调的权重模型，而是 **DeepSeek API 驱动的工具调用助手 + 11 个 Demo 分析工具**。MCP 层把工具暴露给任意 MCP 客户端，DSH 层负责配置与注册。
 
 ---
 
@@ -117,9 +117,9 @@ python -X utf8 -B runtime/launcher.py
 | `CS2AGENT_DATA_DIR` | parquet 缓存、图表与输出目录，默认 `<bundle>/data` |
 | `CS2AGENT_PYDEPS` | 可选，离线 Python 依赖目录，分号分隔多个目录 |
 | `CS2AGENT_ENV_FILE` | 可选，`.env` 文件路径 |
-| `CS2AGENT_OWNER_NAME` | 可选，案例对象昵称；配置后「我 / 本人 / 我的」会解析为该玩家 |
-| `CS2AGENT_OWNER_STEAMID` | 可选，案例对象 SteamID |
-| `CS2AGENT_MAIN_DEMOS` | 可选，主实验 Demo 文件名，逗号分隔 |
+| `CS2AGENT_OWNER_NAME` | 可选，默认玩家昵称；配置后「我 / 本人 / 我的」会解析为该玩家 |
+| `CS2AGENT_OWNER_STEAMID` | 可选，默认玩家 SteamID |
+| `CS2AGENT_MAIN_DEMOS` | 可选，主用 Demo 文件名，逗号分隔 |
 
 ## 验证
 
@@ -135,11 +135,11 @@ python -X utf8 tools/smoke_launcher.py
 
 ## 注意事项与限制
 
-- 首次解析单个 Demo 通常需要数十秒（论文环境约 30–60 秒），之后走 parquet 缓存；`toolCallTimeoutMs` 建议不低于 `120000`。
+- 首次解析单个 Demo 通常需要数十秒（视机器性能约 30–60 秒），之后走 parquet 缓存；`toolCallTimeoutMs` 建议不低于 `120000`。
 - 仅统计本地 Demo 文件与本地基线，**不读取游戏内存、不修改游戏客户端**。
-- 这是毕业论文的研究原型（v0.1.0），指标用于辅助复盘，不构成职业教练结论，也不保证对所有地图 / Demo 版本都适用。
+- 这是早期版本（v0.1.0），指标用于辅助复盘，不构成职业教练结论，也不保证对所有地图 / Demo 版本都适用。
 - 不包含 `.dem`、缓存、数据、`.env` 或任何个人账号信息；`.gitignore` 已排除这些内容。
-- 职业基线文件 `pro_baseline.json` 不在仓库内；如需 `pro_baseline` 工具，请自行把基线 JSON 放到 `<CS2AGENT_DATA_DIR>/baseline/pro_baseline.json`。论文里的基线由 ESTA 职业赛事数据派生，使用前请自行确认数据授权与署名要求。
+- 职业基线文件 `pro_baseline.json` 不在仓库内；如需 `pro_baseline` 工具，请自行把基线 JSON 放到 `<CS2AGENT_DATA_DIR>/baseline/pro_baseline.json`，并确认数据来源、授权与署名要求。
 - 涉及他人 Demo 与 API Key 时请先脱敏，不要把真实 `.env`、Demo 或缓存提交到公开仓库。
 
 ## 许可证
@@ -157,7 +157,7 @@ python -X utf8 tools/smoke_launcher.py
 ## 致谢
 
 - [Model Context Protocol](https://modelcontextprotocol.io/) · [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) · [awpy](https://github.com/pnxenopoulos/awpy)
-- 感谢所有让 CS2 Demo 数据变得可读、可分析的开源工具与研究者。
+- 感谢所有让 CS2 Demo 数据变得可读、可分析的开源工具与贡献者。
 
 ---
 

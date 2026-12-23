@@ -236,7 +236,7 @@ def format_demo_menu(demos: list[dict], limit: int = 8) -> str:
 
 def resolve_player(text: str, players: list[str] | None = None,
                    context: str | None = None) -> dict[str, Any]:
-    """从文本中解析玩家：先匹配名单中的昵称片段，再识别第一人称指代（默认案例对象本人）。"""
+    """从文本中解析玩家：先匹配名单中的昵称片段，再识别第一人称指代（默认玩家本人）。"""
     t = _norm(text)
     names = [str(n).strip() for n in (players or []) if str(n).strip()]
 
@@ -267,7 +267,7 @@ def resolve_player(text: str, players: list[str] | None = None,
                 return {"player": tied[0], "candidates": [tied[0]], "ambiguous": False, "reason": "partial"}
             return {"player": None, "candidates": tied, "ambiguous": True, "reason": "partial_tie"}
 
-    # 3) 第一人称 / 案例对象昵称（仅在用户配置了 OWNER_NAME 时生效）
+    # 3) 第一人称 / 默认玩家昵称（仅在用户配置了 OWNER_NAME 时生效）
     owner = str(getattr(config, "OWNER_NAME", "") or "").strip()
     first_person = re.search(r"(?<![a-z])(我|本人|自己)(?!们)|我的|my\b", t)
     if owner and (first_person or _norm(owner) in t):
@@ -383,7 +383,7 @@ def followup_question(missing: list[str], demos: list[dict] | None = None,
         if players:
             parts.append("请指定要分析的玩家（可选：" + "、".join(str(p).strip() for p in players) + "）。")
         else:
-            parts.append("请告诉我玩家昵称（说“我”即指案例对象本人）。")
+            parts.append("请告诉我玩家昵称（说“我”即指默认玩家本人）。")
     if extra:
         parts.append(extra)
     return "\n".join(parts)

@@ -1,9 +1,9 @@
-"""CS2 Demo 对标诊断 MCP Server 的 stdio 启动器。
+"""CS2 Demo 分析 MCP Server 的 stdio 启动器。
 
 设计目的：
 1. 让 DSH 的 @deepseek-ai/dsh-mcp-client 只需配置一条 stdio 命令即可接入；
 2. 自动补齐 Windows 上 --target 安装 pywin32 时缺失的 pywintypes313.pyd；
-3. 支持通过环境变量指定离线依赖目录、Demo 目录与缓存目录，不污染论文归档；
+3. 支持通过环境变量指定离线依赖目录、Demo 目录与缓存目录，不写入其他工作目录；
 4. 保持 stdout 为纯 MCP JSON-RPC 流，所有诊断信息只写 stderr。
 
 环境变量：
