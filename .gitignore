@@ -1,0 +1,11 @@
+.env
+.pydeps/
+data/
+*.dem
+*.parquet
+__pycache__/
+*.py[cod]
+.venv/
+runtime/pywintypes*.pyd
+runtime/pythoncom*.dll
+tools/local_env.json
